@@ -18,8 +18,10 @@ export function TopBar({
   right?: ReactNode
 }) {
   return (
-    // Sólido de propósito: translúcido + backdrop-blur deixa a lista passando
-    // borrada por trás do título e ainda pesa no scroll do iOS.
+    // Fundo sólido de propósito: um cabeçalho translúcido com desfoque deixa a
+    // lista passando borrada por trás do título e ainda pesa no scroll do iOS.
+    // (Evite escrever o nome da classe do Tailwind aqui: o scanner da v4 lê
+    // comentários e geraria a utilidade sem ninguém usar.)
     <header className="safe-top bg-page border-line sticky top-0 z-30 border-b">
       <div className="gutter-x-sm flex min-h-[52px] items-center gap-1">
         {onBack && (

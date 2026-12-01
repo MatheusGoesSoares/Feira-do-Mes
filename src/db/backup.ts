@@ -96,6 +96,9 @@ export async function exportBackup(): Promise<{ result: ExportResult; json: stri
 
 export class BackupError extends Error {}
 
+/** Campo que existia nas versões com dados de exemplo. Só para reconhecê-lo. */
+type LegacyRow = { sample?: unknown }
+
 function asNumberOrNull(v: unknown): number | null {
   const n = typeof v === 'string' ? Number(v) : v
   return typeof n === 'number' && Number.isFinite(n) ? n : null
@@ -121,8 +124,9 @@ export function parseBackup(text: string): BackupPayload {
   }
 
   const trips: Trip[] = []
-  for (const t of data.trips as Trip[]) {
+  for (const t of data.trips as Array<Trip & LegacyRow>) {
     if (!t?.id || typeof t.name !== 'string' || typeof t.date !== 'string') continue
+    if (t.sample === 1) continue // backup antigo: os dados de exemplo não voltam
     trips.push({
       id: String(t.id),
       name: t.name,
@@ -133,14 +137,14 @@ export function parseBackup(text: string): BackupPayload {
       note: t.note ?? null,
       createdAt: asNumberOrNull(t.createdAt) ?? Date.now(),
       updatedAt: asNumberOrNull(t.updatedAt) ?? Date.now(),
-      ...(t.sample === 1 ? { sample: 1 as const } : {}),
     })
   }
 
   const tripIds = new Set(trips.map((t) => t.id))
   const items: Item[] = []
-  for (const it of data.items as Item[]) {
+  for (const it of data.items as Array<Item & LegacyRow>) {
     if (!it?.id || !it.tripId || typeof it.name !== 'string') continue
+    if (it.sample === 1) continue
     if (!tripIds.has(String(it.tripId))) continue // item órfão: descarta
     items.push({
       id: String(it.id),
@@ -186,8 +190,6 @@ export async function importBackup(
     }
     await db.trips.bulkPut(payload.trips)
     await db.items.bulkPut(payload.items)
-    // Um banco restaurado não deve ganhar dados de exemplo depois.
-    await db.meta.put({ key: 'sampleCleared', value: true })
   })
 
   return { trips: payload.trips.length, items: payload.items.length }

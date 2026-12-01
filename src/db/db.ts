@@ -20,8 +20,6 @@ export interface Trip {
   note: string | null
   createdAt: number
   updatedAt: number
-  /** 1 = veio dos dados de exemplo (dá pra apagar tudo de uma vez) */
-  sample?: 1
 }
 
 export type PriceMode = 'unit' | 'total'
@@ -44,7 +42,6 @@ export interface Item {
   order: number
   createdAt: number
   updatedAt: number
-  sample?: 1
 }
 
 export interface MetaRow {
@@ -63,11 +60,28 @@ class FeiraDB extends Dexie {
 
   constructor() {
     super('feira')
+
     this.version(1).stores({
       trips: 'id, monthKey, date, createdAt, sample',
       items: 'id, tripId, nameKey, category, inCart, sample',
       meta: 'key',
     })
+
+    // v2 — os dados de exemplo saíram do app. Esta versão derruba o índice que
+    // existia só por causa deles e apaga o que tiver sobrado em aparelhos que
+    // já abriram a versão anterior. Roda sozinha, uma vez.
+    this.version(2)
+      .stores({
+        trips: 'id, monthKey, date, createdAt',
+        items: 'id, tripId, nameKey, category, inCart',
+        meta: 'key',
+      })
+      .upgrade(async (tx) => {
+        const isSample = (row: { sample?: unknown }) => row.sample === 1
+        await tx.table('items').filter(isSample).delete()
+        await tx.table('trips').filter(isSample).delete()
+        await tx.table('meta').bulkDelete(['sampleCleared', 'seededAt'])
+      })
   }
 }
 
@@ -265,24 +279,10 @@ export async function uncheckAll(tripId: string): Promise<void> {
  * Limpeza
  * ------------------------------------------------------------------ */
 
-export async function clearSampleData(): Promise<void> {
-  await db.transaction('rw', db.trips, db.items, db.meta, async () => {
-    await db.items.where('sample').equals(1).delete()
-    await db.trips.where('sample').equals(1).delete()
-    await db.meta.put({ key: 'sampleCleared', value: true })
-  })
-}
-
-export async function hasSampleData(): Promise<boolean> {
-  const n = await db.trips.where('sample').equals(1).count()
-  return n > 0
-}
-
 export async function clearAllData(): Promise<void> {
   await db.transaction('rw', db.trips, db.items, db.meta, async () => {
     await db.items.clear()
     await db.trips.clear()
     await db.meta.clear()
-    await db.meta.put({ key: 'sampleCleared', value: true })
   })
 }

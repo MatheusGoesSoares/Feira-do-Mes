@@ -138,7 +138,7 @@ funciona sem internet.
 - **Evolução** — gasto mês a mês, variação percentual contra o mês anterior,
   distribuição por categoria em rosca, itens que mais pesaram e o **histórico de
   preço por item**.
-- **Ajustes** — tema, backup JSON, dados de exemplo, instruções de instalação.
+- **Ajustes** — tema, backup JSON, instalação e apagar tudo.
 
 ### Detalhes que importam no corredor do mercado
 
@@ -157,12 +157,12 @@ funciona sem internet.
   não o layout viewport, então um rodapé `fixed` some atrás dele. As folhas se
   reposicionam pela altura real do teclado (`visualViewport`).
 
-### Dados de exemplo
+### Começando do zero
 
-Na primeira abertura o app cria **7 meses de feiras fictícias** com preços
-realistas e uma inflação de ~1,5% ao mês, só para você já ver os gráficos
-funcionando. Em **Ajustes → Limpar dados de exemplo** eles somem e o que você
-criou fica. O botão vira "Recriar dados de exemplo" caso queira de volta.
+O app abre vazio — nenhum dado fictício. Crie a primeira feira e os gráficos de
+evolução vão se montando conforme o histórico aparece. O comparativo mês a mês
+começa a fazer sentido a partir da segunda feira; o histórico de preço por item,
+a partir da segunda vez que você compra o mesmo produto.
 
 ---
 
@@ -199,7 +199,6 @@ src/
   db/
     db.ts          modelo + todas as escritas no banco
     queries.ts     agregações puras + hooks reativos (useLiveQuery)
-    seed.ts        gerador determinístico dos dados de exemplo
     backup.ts      exportar / validar / importar JSON
   lib/
     format.ts      R$, datas, parser de número brasileiro

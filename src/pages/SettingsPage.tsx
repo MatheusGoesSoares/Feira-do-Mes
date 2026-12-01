@@ -31,16 +31,13 @@ import {
   type BackupPayload,
   type ImportMode,
 } from '../db/backup'
-import { clearAllData, clearSampleData } from '../db/db'
-import { seedSampleData } from '../db/seed'
-import { useHasSampleData } from '../db/queries'
+import { clearAllData } from '../db/db'
 
 export default function SettingsPage() {
   const { pref, setPref } = useTheme()
   const toast = useToast()
   const confirm = useConfirm()
   const standalone = useIsStandalone()
-  const hasSample = useHasSampleData()
   const { canInstall, install } = useInstallPrompt()
 
   const fileRef = useRef<HTMLInputElement>(null)
@@ -112,23 +109,6 @@ export default function SettingsPage() {
   }
 
   /* ----------------------------- Dados ----------------------------- */
-
-  async function handleClearSample() {
-    const ok = await confirm({
-      title: 'Limpar dados de exemplo?',
-      message: 'As feiras de demonstração somem. O que você criou continua aqui.',
-      confirmLabel: 'Limpar exemplos',
-      destructive: true,
-    })
-    if (!ok) return
-    await clearSampleData()
-    toast('Dados de exemplo removidos.', 'success')
-  }
-
-  async function handleRestoreSample() {
-    await seedSampleData()
-    toast('Dados de exemplo recriados.', 'success')
-  }
 
   async function handleClearAll() {
     const ok = await confirm({
@@ -205,26 +185,15 @@ export default function SettingsPage() {
         {/* Dados */}
         <SectionTitle>Dados</SectionTitle>
         <Card className="mb-5 px-4 py-4">
-          <div className="space-y-2">
-            {hasSample ? (
-              <Button variant="secondary" size="lg" full onClick={handleClearSample}>
-                Limpar dados de exemplo
-              </Button>
-            ) : (
-              <Button variant="secondary" size="lg" full onClick={handleRestoreSample}>
-                Recriar dados de exemplo
-              </Button>
-            )}
-            <Button
-              variant="danger"
-              size="lg"
-              full
-              onClick={handleClearAll}
-              icon={<IconTrash width={18} height={18} />}
-            >
-              Apagar tudo
-            </Button>
-          </div>
+          <Button
+            variant="danger"
+            size="lg"
+            full
+            onClick={handleClearAll}
+            icon={<IconTrash width={18} height={18} />}
+          >
+            Apagar tudo
+          </Button>
           {storage && (
             <p className="text-muted mt-3 text-[12px]">Ocupando {storage} neste aparelho.</p>
           )}

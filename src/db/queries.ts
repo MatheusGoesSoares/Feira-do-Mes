@@ -241,10 +241,6 @@ export function useTripItems(tripId: string | undefined): Item[] | undefined {
   }, [tripId])
 }
 
-export function useHasSampleData(): boolean | undefined {
-  return useLiveQuery(async () => (await db.trips.where('sample').equals(1).count()) > 0, [])
-}
-
 /** Último preço pago num item, buscando pelo nome digitado. */
 export function lastPriceFor(
   catalog: Suggestion[],

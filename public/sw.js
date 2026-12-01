@@ -9,7 +9,9 @@
  * por natureza e independe deste cache.
  */
 
-const VERSION = 'feira-v1'
+// Subir esta versão descarta o cache antigo inteiro no activate. Suba sempre que
+// uma mudança precisar chegar sem depender do navegador revalidar asset por asset.
+const VERSION = 'feira-v2'
 const CACHE = `${VERSION}`
 const APP_SHELL = [
   './',
