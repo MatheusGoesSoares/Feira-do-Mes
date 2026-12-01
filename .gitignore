@@ -1,0 +1,36 @@
+node_modules
+dist
+dist-ssr
+.vite
+
+# cache incremental do TypeScript
+*.tsbuildinfo
+
+# variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.local
+
+# deploy
+.vercel
+
+# editores
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.njsproj
+*.sln
+*.sw?
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# backups exportados do app — são dados pessoais, não entram no repositório
+feira-backup-*.json
