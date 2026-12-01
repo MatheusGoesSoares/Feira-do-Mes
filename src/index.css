@@ -175,20 +175,30 @@
  * ------------------------------------------------------------------ */
 
 @layer utilities {
+  /* ATENÇÃO: estas classes são geradas depois das utilidades do Tailwind e na
+     mesma camada, então elas VENCEM por ordem de origem. Nunca use `.safe-top`
+     junto de `pt-*` no mesmo elemento: a safe-area vale 0 em retrato e zeraria o
+     padding do Tailwind sem avisar. Quando precisar dos dois, combine numa
+     expressão só com `max()`, como faz `.gutter-x` abaixo. */
+
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .safe-left {
-    padding-left: env(safe-area-inset-left, 0px);
+
+  /* Margem lateral padrão: 16px, ou a safe-area quando ela for maior
+     (iPhone deitado, com o notch de lado). */
+  .gutter-x {
+    padding-left: max(env(safe-area-inset-left, 0px), 1rem);
+    padding-right: max(env(safe-area-inset-right, 0px), 1rem);
   }
-  .safe-right {
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-  .mb-safe {
-    margin-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Versão estreita, para barras onde os botões já têm área de toque própria. */
+  .gutter-x-sm {
+    padding-left: max(env(safe-area-inset-left, 0px), 0.5rem);
+    padding-right: max(env(safe-area-inset-right, 0px), 0.5rem);
   }
 
   .tabular {

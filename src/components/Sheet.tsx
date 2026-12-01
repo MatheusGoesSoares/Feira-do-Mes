@@ -11,12 +11,19 @@ import { IconX } from './icons'
  * Aqui a folha é reposicionada pela altura real do teclado, lida do
  * `window.visualViewport`.
  */
-function useKeyboardInset(active: boolean): number {
-  const [inset, setInset] = useState(0)
+interface ViewportMetrics {
+  /** altura que o teclado ocupa na tela; 0 quando está fechado */
+  keyboard: number
+  /** altura realmente visível da tela (o visual viewport) */
+  height: number
+}
+
+function useViewportMetrics(active: boolean): ViewportMetrics {
+  const [metrics, setMetrics] = useState<ViewportMetrics>({ keyboard: 0, height: 0 })
 
   useEffect(() => {
     if (!active) {
-      setInset(0)
+      setMetrics({ keyboard: 0, height: 0 })
       return
     }
     const vv = window.visualViewport
@@ -24,7 +31,10 @@ function useKeyboardInset(active: boolean): number {
 
     const update = () => {
       const hidden = window.innerHeight - vv.height - vv.offsetTop
-      setInset(hidden > 24 ? Math.round(hidden) : 0)
+      setMetrics({
+        keyboard: hidden > 24 ? Math.round(hidden) : 0,
+        height: Math.round(vv.height),
+      })
     }
 
     update()
@@ -36,7 +46,7 @@ function useKeyboardInset(active: boolean): number {
     }
   }, [active])
 
-  return inset
+  return metrics
 }
 
 /** Trava o scroll do fundo enquanto a folha está aberta. */
@@ -64,8 +74,9 @@ export interface SheetProps {
 }
 
 export function Sheet({ open, onClose, title, subtitle, children, footer, headerAction }: SheetProps) {
-  const keyboard = useKeyboardInset(open)
+  const { keyboard, height } = useViewportMetrics(open)
   const panelRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
   useScrollLock(open)
 
   useEffect(() => {
@@ -77,6 +88,11 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, header
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  // Abrir a folha sempre começa do topo — o primeiro campo é o que importa.
+  useEffect(() => {
+    if (open) bodyRef.current?.scrollTo({ top: 0 })
+  }, [open])
+
   if (!open) return null
 
   return createPortal(
@@ -85,13 +101,19 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, header
         type="button"
         aria-label="Fechar"
         onClick={onClose}
-        className="animate-fade-in absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="animate-fade-in absolute inset-0 bg-black/45"
       />
 
       <div
         ref={panelRef}
         className="animate-sheet-in bg-surface relative flex max-h-[88dvh] w-full flex-col rounded-t-3xl shadow-[0_-8px_40px_rgba(0,0,0,0.25)]"
-        style={{ marginBottom: keyboard }}
+        style={{
+          marginBottom: keyboard,
+          // Com o teclado aberto a folha sobe. Se ela mantivesse os 88dvh,
+          // cresceria para além do topo da tela e o primeiro campo — justamente
+          // o que você está digitando — ficaria fora da área visível.
+          maxHeight: keyboard ? Math.max(260, height - 12) : undefined,
+        }}
       >
         {/* alça */}
         <div className="flex justify-center pt-2.5 pb-1">
@@ -118,7 +140,10 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, header
           </header>
         )}
 
-        <div className="scroll-touch min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <div
+          ref={bodyRef}
+          className="scroll-touch min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+        >
           {children}
         </div>
 

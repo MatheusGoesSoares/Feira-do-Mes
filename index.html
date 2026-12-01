@@ -18,7 +18,11 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- "default" em vez de "black-translucent": com translucent o iOS desenha o
+         relógio e a bateria SEMPRE em branco por cima do conteúdo, o que fica
+         ilegível no tema claro. Com "default" o sistema reserva a barra e escolhe
+         a cor do texto sozinho, acompanhando o tema. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Feira" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="color-scheme" content="light dark" />
@@ -50,6 +54,15 @@
           root.dataset.theme = dark ? 'dark' : 'light'
         } catch (e) {}
       })()
+
+      // O Android dispara "beforeinstallprompt" antes de o React montar. Guarda
+      // o evento aqui para o botão "Instalar aplicativo" poder usá-lo depois.
+      window.__installPrompt = null
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault()
+        window.__installPrompt = e
+        window.dispatchEvent(new Event('install-prompt-ready'))
+      })
     </script>
   </head>
   <body>

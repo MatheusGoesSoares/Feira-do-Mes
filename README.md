@@ -87,7 +87,12 @@ HTTPS o app abre no Safari normal, mas sem tela cheia e sem service worker.
 
 ---
 
-## Instalando no iPhone 13
+## Instalando no celular
+
+O passo a passo das duas plataformas também está dentro do app, em
+**Ajustes → Instalar na tela de início**.
+
+### iPhone
 
 1. Abra o endereço **no Safari** (precisa ser o Safari — Chrome no iOS não tem
    "Adicionar à Tela de Início").
@@ -96,8 +101,21 @@ HTTPS o app abre no Safari normal, mas sem tela cheia e sem service worker.
 3. Role a lista e escolha **"Adicionar à Tela de Início"**.
 4. Confirme em **Adicionar**.
 
+### Android
+
+No Chrome, Edge ou Samsung Internet o navegador reconhece o app como instalável e
+aparece um botão **"Instalar aplicativo"** direto em **Ajustes** — um toque e
+pronto, sem passar pelo menu.
+
+Se o botão não aparecer (acontece quando o navegador já perguntou antes, ou em
+navegadores que não suportam):
+
+1. Toque no menu **⋮** no canto superior direito.
+2. Escolha **"Instalar aplicativo"** (ou "Adicionar à tela inicial").
+3. Confirme em **Instalar**.
+
 O ícone da cesta aparece junto com os outros apps. Abrindo por ele, o app roda em
-tela cheia, sem a barra do Safari, respeitando o notch e a barra inferior — e
+tela cheia, sem a barra do navegador, respeitando o notch e a barra inferior — e
 funciona sem internet.
 
 > ⚠️ **Apagar o ícone apaga os dados.** O iOS trata o armazenamento do PWA como

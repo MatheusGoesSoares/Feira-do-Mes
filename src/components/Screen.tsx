@@ -18,8 +18,10 @@ export function TopBar({
   right?: ReactNode
 }) {
   return (
-    <header className="safe-top bg-page/85 border-line sticky top-0 z-30 border-b backdrop-blur-xl">
-      <div className="safe-left safe-right flex min-h-[52px] items-center gap-1 px-2">
+    // Sólido de propósito: translúcido + backdrop-blur deixa a lista passando
+    // borrada por trás do título e ainda pesa no scroll do iOS.
+    <header className="safe-top bg-page border-line sticky top-0 z-30 border-b">
+      <div className="gutter-x-sm flex min-h-[52px] items-center gap-1">
         {onBack && (
           <button
             type="button"
@@ -78,8 +80,8 @@ export const TAB_BAR_HEIGHT = 56
 
 export function TabBar({ active }: { active: Route['name'] }) {
   return (
-    <nav className="safe-bottom bg-page/90 border-line fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl">
-      <ul className="safe-left safe-right flex">
+    <nav className="safe-bottom bg-page border-line fixed inset-x-0 bottom-0 z-30 border-t">
+      <ul className="gutter-x-sm flex">
         {TABS.map(({ name, label, href, Icon }) => {
           const isActive = active === name
           return (
@@ -116,7 +118,7 @@ export function Screen({
   padBottom?: number
 }) {
   return (
-    <main className="safe-left safe-right mx-auto w-full max-w-[560px] px-4 pt-4">
+    <main className="gutter-x mx-auto w-full max-w-[560px] pt-4">
       {children}
       <div style={{ height: `calc(${padBottom}px + env(safe-area-inset-bottom, 0px))` }} aria-hidden />
     </main>

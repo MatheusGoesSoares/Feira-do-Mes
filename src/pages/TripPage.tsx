@@ -132,8 +132,9 @@ export default function TripPage({ tripId }: { tripId: string }) {
   const budget = trip?.budget ?? null
   const remaining = budget != null ? budget - totals.cartTotal : null
 
-  // Altura da barra inferior fixa: total + progresso quando há orçamento.
-  const footerHeight = budget != null ? 104 : 76
+  // Altura da barra fixa SEM a safe-area (o Screen e o FAB somam o env() por
+  // conta própria). Total + a linha de orçamento, quando existe.
+  const footerHeight = budget != null ? 78 : 44
 
   return (
     <>
@@ -299,42 +300,40 @@ export default function TripPage({ tripId }: { tripId: string }) {
 
       {/* Barra inferior fixa — o total em tempo real */}
       {!loading && (
-        <footer className="safe-bottom bg-surface/95 border-line fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl">
-          <div className="safe-left safe-right mx-auto w-full max-w-[560px] px-4 py-3">
-            <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-muted text-[11px] font-medium tracking-wide uppercase">
-                  No carrinho
-                </p>
-                <p className="text-ink text-[28px] leading-none font-semibold">
-                  {brl(totals.cartTotal)}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-ink tabular text-[15px] font-semibold">
+        <footer className="bg-surface border-line fixed inset-x-0 bottom-0 z-30 border-t">
+          <div
+            className="gutter-x mx-auto w-full max-w-[560px] pt-2"
+            // A safe-area do iPhone (34px) já é espaço embaixo — somar padding
+            // próprio por cima dela só rouba tela da lista.
+            style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 10px)' }}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-ink tabular text-[25px] leading-none font-semibold">
+                {brl(totals.cartTotal)}
+              </p>
+              <p className="text-muted tabular shrink-0 text-[13px]">
+                <span className="text-ink font-semibold">
                   {totals.cartCount}/{totals.itemCount}
-                </p>
-                <p className="text-muted text-[11px]">itens</p>
-              </div>
+                </span>{' '}
+                itens
+              </p>
             </div>
 
             {budget != null && budget > 0 && (
-              <div className="mt-2.5">
-                <ProgressBar value={totals.cartTotal} max={budget} />
-                <div className="mt-1.5 flex items-center justify-between text-[12px]">
-                  <span className="text-muted">Orçamento {brl(budget)}</span>
+              <>
+                <ProgressBar value={totals.cartTotal} max={budget} className="mt-2" />
+                <div className="mt-1 flex items-baseline justify-between gap-2 text-[11.5px]">
+                  <span className="text-muted truncate">Meta {brl(budget)}</span>
                   <span
-                    className="tabular font-semibold"
-                    style={{
-                      color: remaining! < 0 ? 'var(--c-danger)' : 'var(--c-accent)',
-                    }}
+                    className="tabular shrink-0 font-semibold"
+                    style={{ color: remaining! < 0 ? 'var(--c-danger)' : 'var(--c-accent)' }}
                   >
                     {remaining! < 0
                       ? `${brl(Math.abs(remaining!))} acima`
-                      : `${brl(remaining!)} restantes`}
+                      : `${brl(remaining!)} restam`}
                   </span>
                 </div>
-              </div>
+              </>
             )}
           </div>
         </footer>
